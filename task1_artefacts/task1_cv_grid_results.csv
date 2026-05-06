@@ -1,0 +1,11 @@
+model,feature_subset,n_features,best_cv_acc,best_params,fit_time_sec
+logreg,all+engineered,288,0.5263333333333333,{'clf__C': 0.1},1.5
+logreg,all_provided,219,0.5083333333333333,{'clf__C': 0.1},1.1
+logreg,extra_only,23,0.469,{'clf__C': 10.0},0.3
+logreg,hog_only,100,0.41133333333333333,{'clf__C': 3.0},0.2
+logreg,engineered,69,0.33766666666666667,{'clf__C': 0.1},0.2
+logreg,color_only,96,0.21066666666666664,{'clf__C': 0.1},1.6
+random_forest,all+engineered,288,0.5609999999999999,"{'clf__max_depth': 20, 'clf__max_features': 0.2, 'clf__min_samples_leaf': 1, 'clf__n_estimators': 400}",80.4
+random_forest,all_provided,219,0.5409999999999999,"{'clf__max_depth': 20, 'clf__max_features': 0.2, 'clf__min_samples_leaf': 2, 'clf__n_estimators': 400}",65.8
+svm_rbf,all+engineered,288,0.529,"{'clf__C': 4.0, 'clf__gamma': 'scale'}",8.3
+svm_rbf,all_provided,219,0.5113333333333333,"{'clf__C': 4.0, 'clf__gamma': 'scale'}",8.8

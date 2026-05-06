@@ -1,0 +1,11 @@
+true_class,predicted_class,count
+Ring_billed_Gull,Herring_Gull,12
+Yellow_Warbler,Wilson_Warbler,9
+Herring_Gull,Ring_billed_Gull,8
+House_Sparrow,Song_Sparrow,5
+Song_Sparrow,House_Sparrow,4
+Wilson_Warbler,Yellow_Warbler,4
+Blue_Jay,Cardinal,2
+Wilson_Warbler,American_Goldfinch,2
+American_Goldfinch,Wilson_Warbler,1
+Cardinal,House_Sparrow,1

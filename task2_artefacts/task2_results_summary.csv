@@ -1,0 +1,6 @@
+model,feature_subset,oof_accuracy
+voting,all+deep,0.8777
+logreg,all+deep,0.8729
+random_forest,deep_only,0.8729
+svm_rbf,deep+engineered,0.777
+0R_baseline,—,0.0959
