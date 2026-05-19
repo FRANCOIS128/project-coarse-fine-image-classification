@@ -1,0 +1,9 @@
+true_class,predicted_class,count
+deer,horse,22
+dog,cat,21
+cat,dog,20
+sheep,elephant,19
+elephant,sheep,14
+butterfly,spider,13
+deer,bird,12
+spider,butterfly,12
