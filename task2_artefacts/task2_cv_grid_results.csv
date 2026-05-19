@@ -1,22 +1,22 @@
 model,feature_subset,n_features,best_cv_acc,best_params,fit_time_sec
-logreg,all+deep,2385,0.8730063109581183,{'clf__C': 0.01},0.8
-logreg,deep+engineered,2166,0.8705393000573723,{'clf__C': 10.0},0.7
-logreg,deep_only,2048,0.865748709122203,{'clf__C': 10.0},0.7
-logreg,engineered,118,0.4244406196213425,{'clf__C': 1.0},0.1
-logreg,all+engineered,337,0.3909925415949512,{'clf__C': 0.01},0.1
-logreg,extra_only,23,0.2900745840504877,{'clf__C': 10.0},0.2
-logreg,all_provided,219,0.28066551921973604,{'clf__C': 0.01},0.2
-logreg,color_only,96,0.22289156626506026,{'clf__C': 0.1},2.5
-logreg,hog_only,100,0.19911072862880091,{'clf__C': 1.0},0.1
-random_forest,deep_only,2048,0.8729776247848537,"{'clf__max_depth': None, 'clf__max_features': 0.2, 'clf__min_samples_leaf': 1, 'clf__n_estimators': 800}",122.3
-random_forest,all+deep,2385,0.8705966724039014,"{'clf__max_depth': None, 'clf__max_features': 0.1, 'clf__min_samples_leaf': 1, 'clf__n_estimators': 800}",138.9
-random_forest,deep+engineered,2166,0.8705393000573723,"{'clf__max_depth': None, 'clf__max_features': 'sqrt', 'clf__min_samples_leaf': 2, 'clf__n_estimators': 800}",109.7
-random_forest,engineered,118,0.44119334480780265,"{'clf__max_depth': None, 'clf__max_features': 0.2, 'clf__min_samples_leaf': 1, 'clf__n_estimators': 800}",24.2
-random_forest,all+engineered,337,0.43625932300631093,"{'clf__max_depth': None, 'clf__max_features': 0.2, 'clf__min_samples_leaf': 2, 'clf__n_estimators': 800}",49.9
-random_forest,all_provided,219,0.3355995410212278,"{'clf__max_depth': None, 'clf__max_features': 0.2, 'clf__min_samples_leaf': 1, 'clf__n_estimators': 800}",42.9
-svm_rbf,deep+engineered,2166,0.7769363166953529,"{'clf__C': 10.0, 'clf__gamma': 'scale'}",9.7
-svm_rbf,deep_only,2048,0.7769076305220884,"{'clf__C': 4.0, 'clf__gamma': 'scale'}",9.1
-svm_rbf,all+deep,2385,0.7745266781411361,"{'clf__C': 4.0, 'clf__gamma': 'scale'}",11.2
-svm_rbf,engineered,118,0.4078600114744694,"{'clf__C': 100.0, 'clf__gamma': 0.001}",1.4
-svm_rbf,all+engineered,337,0.3741824440619621,"{'clf__C': 10.0, 'clf__gamma': 0.001}",2.1
-svm_rbf,all_provided,219,0.254188181296615,"{'clf__C': 4.0, 'clf__gamma': 0.001}",1.8
+logreg,all+deep,2385,0.8730063109581183,{'clf__C': 0.01},13.5
+logreg,deep_only,2048,0.8729489386115892,{'clf__C': 3.0},18.4
+logreg,deep+engineered,2166,0.86815834767642,{'clf__C': 1.0},8.4
+logreg,engineered,118,0.4244406196213425,{'clf__C': 1.0},5.6
+logreg,all+engineered,337,0.3909925415949512,{'clf__C': 0.01},3.1
+logreg,extra_only,23,0.2900745840504877,{'clf__C': 10.0},0.3
+logreg,all_provided,219,0.28066551921973604,{'clf__C': 0.01},1.8
+logreg,color_only,96,0.22289156626506026,{'clf__C': 0.1},5.1
+logreg,hog_only,100,0.20395869191049912,{'clf__C': 10.0},4.2
+random_forest,deep_only,2048,0.8729776247848537,"{'clf__max_depth': None, 'clf__max_features': 0.2, 'clf__min_samples_leaf': 1, 'clf__n_estimators': 800}",373.5
+random_forest,all+deep,2385,0.8705966724039014,"{'clf__max_depth': None, 'clf__max_features': 0.1, 'clf__min_samples_leaf': 1, 'clf__n_estimators': 800}",315.5
+random_forest,deep+engineered,2166,0.8705393000573723,"{'clf__max_depth': None, 'clf__max_features': 'sqrt', 'clf__min_samples_leaf': 2, 'clf__n_estimators': 800}",327.6
+random_forest,engineered,118,0.44119334480780265,"{'clf__max_depth': None, 'clf__max_features': 0.2, 'clf__min_samples_leaf': 1, 'clf__n_estimators': 800}",99.3
+random_forest,all+engineered,337,0.43625932300631093,"{'clf__max_depth': None, 'clf__max_features': 0.2, 'clf__min_samples_leaf': 2, 'clf__n_estimators': 800}",147.6
+random_forest,all_provided,219,0.3355995410212278,"{'clf__max_depth': None, 'clf__max_features': 0.2, 'clf__min_samples_leaf': 1, 'clf__n_estimators': 800}",144.6
+svm_rbf,deep+engineered,2166,0.7769363166953529,"{'clf__C': 10.0, 'clf__gamma': 'scale'}",57.4
+svm_rbf,deep_only,2048,0.7769076305220884,"{'clf__C': 4.0, 'clf__gamma': 'scale'}",63.3
+svm_rbf,all+deep,2385,0.7745266781411361,"{'clf__C': 4.0, 'clf__gamma': 'scale'}",96.0
+svm_rbf,engineered,118,0.4078600114744694,"{'clf__C': 100.0, 'clf__gamma': 0.001}",4.5
+svm_rbf,all+engineered,337,0.3741824440619621,"{'clf__C': 10.0, 'clf__gamma': 0.001}",10.8
+svm_rbf,all_provided,219,0.254188181296615,"{'clf__C': 4.0, 'clf__gamma': 0.001}",7.6

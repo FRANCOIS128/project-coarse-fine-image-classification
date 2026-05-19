@@ -4,3 +4,8 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 venv/
+
+# Skip bundled raw-data archives (still tracked as unpacked folders).
+task1_data.zip
+task2_data.zip
+report_template_word.zip
