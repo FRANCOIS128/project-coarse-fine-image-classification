@@ -1,85 +1,76 @@
-# COMP30027 Project 2 — Coarse-to-Fine-Grained Image Classification
+# COMP30027 Project 2 - Code and Results
 
-This archive contains the code, predictions, engineered/deep feature caches and
-result tables for both tasks.
+This folder contains the code and generated results for both parts of Project 2. The two main files to run are `task1.ipynb` and `task2.ipynb`. Each notebook is written to be run from top to bottom, and it saves its predictions, plots and summary tables into the matching artefact folder.
 
-## Contents
+## What is in this submission
 
-```
-.
-├── task1.ipynb                 # Task 1 — coarse-grained (10 animal classes, 64×64)
-├── task2.ipynb                 # Task 2 — fine-grained (10 bird species, 128×128)
-├── requirements.txt            # Python dependencies
-├── task1_data/                 # Provided Task 1 data (metadata + feature CSVs + raw images)
-├── task2_data/                 # Provided Task 2 data
-├── task1_artefacts/            # Outputs produced by task1.ipynb
-└── task2_artefacts/            # Outputs produced by task2.ipynb
-```
+- `task1.ipynb` contains the full pipeline for Task 1, the coarse-grained animal classification task.
+- `task2.ipynb` contains the full pipeline for Task 2, the fine-grained bird species classification task.
+- `task1_data/` and `task2_data/` contain the metadata, provided feature files and image folders used by the notebooks.
+- `task1_artefacts/` and `task2_artefacts/` contain the outputs produced by the notebooks, including Kaggle-format prediction files, result summaries and figures.
+- `requirements.txt` lists the Python packages used by the notebooks.
+- `final_report.docx` is the written report.
 
-## Environment
+## How to set up the environment
 
-* Python 3.10 or later (tested with Python 3.13).
-* Install dependencies with:
+The code was written in Python and can be run in Jupyter Notebook or JupyterLab. From this project folder, install the required packages with:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-`torch` and `torchvision` are only needed for the Task 2 ResNet50 feature
-extractor in Section 3.5 of `task2.ipynb`. If they are missing, the deep-feature
-section logs a notice and the rest of the notebook still runs.
+The Task 2 notebook can use ImageNet ResNet50 features through `torch` and `torchvision`. These packages are listed in `requirements.txt`. If they are not installed, the notebook still runs the hand-crafted feature path, but the strongest Task 2 results use the cached deep features already saved in `task2_artefacts/`.
 
-## How to reproduce
+## How to run Task 1
 
-The notebooks are fully deterministic with `random_state = 42`. Run them in this
-order, top to bottom:
+Open `task1.ipynb` and run all cells in order.
 
-1. `jupyter nbconvert --to notebook --execute task1.ipynb --inplace`
-2. `jupyter nbconvert --to notebook --execute task2.ipynb --inplace`
+The notebook loads the provided Task 1 features, builds extra image-based features, trains three supervised models, compares them with a 0R baseline, and writes the final Kaggle prediction file. The models tested are Logistic Regression, SVM with an RBF kernel, and Random Forest.
 
-(or open them in JupyterLab and run all cells).
+The main Task 1 outputs are:
 
-Engineered and deep-feature vectors are cached as `.npz` files inside
-`task1_artefacts/` and `task2_artefacts/`. Re-running with the caches in place
-skips the slow feature extraction step.
+- `task1_artefacts/task1_submission.csv` - the final Kaggle-format prediction file.
+- `task1_artefacts/task1_submission_logreg.csv` - predictions from Logistic Regression.
+- `task1_artefacts/task1_submission_svm_rbf.csv` - predictions from the RBF SVM.
+- `task1_artefacts/task1_submission_random_forest.csv` - predictions from Random Forest.
+- `task1_artefacts/task1_results_summary.csv` - the compact accuracy summary.
+- `task1_artefacts/task1_cv_grid_results.csv` - the full cross-validation grid-search results.
+- `task1_artefacts/fig_task1_*.png` - figures used for the report, including class distribution, confusion matrices, per-class accuracy and misclassification examples.
 
-## Where to find the results
+The best Task 1 model in the saved summary is Random Forest using all provided features plus the engineered features. Its cross-validation accuracy is 0.561 and its held-out validation accuracy is 0.568.
 
-| Item                                     | File                                                                          |
-| :--------------------------------------- | :---------------------------------------------------------------------------- |
-| Best-model Kaggle submission (Task 1)    | `task1_artefacts/task1_submission.csv`                                        |
-| Per-model Kaggle submissions (Task 1)    | `task1_artefacts/task1_submission_{logreg,svm_rbf,random_forest}.csv`         |
-| Best-model Kaggle submission (Task 2)    | `task2_artefacts/task2_submission.csv`                                        |
-| Per-model Kaggle submissions (Task 2)    | `task2_artefacts/task2_submission_{logreg,svm_rbf,random_forest,voting}.csv`  |
-| Cross-validation grid results            | `task{1,2}_artefacts/task{1,2}_cv_grid_results.csv`                           |
-| Final summary (best per model)           | `task{1,2}_artefacts/task{1,2}_results_summary.csv`                           |
-| Confusion-pair tables                    | `task{1,2}_artefacts/task{1,2}_top_confused_pairs.csv`                        |
-| Report-quality figures (PNG)             | `task{1,2}_artefacts/fig_*.png`                                               |
+## How to run Task 2
 
-## Models implemented
+Open `task2.ipynb` and run all cells in order.
 
-| Task | Algorithms                                                                              |
-| :--- | :-------------------------------------------------------------------------------------- |
-| 1    | 0R baseline, Logistic Regression, RBF-kernel SVM, Random Forest                         |
-| 2    | 0R baseline, Logistic Regression, RBF-kernel SVM, Random Forest, soft-voting ensemble   |
+The notebook follows the same overall structure as Task 1, but the features and evaluation are adapted for the smaller fine-grained bird dataset. It uses the provided features, additional hand-crafted colour and texture features, and cached ImageNet ResNet50 features. It trains Logistic Regression, an RBF SVM, Random Forest, and a soft-voting ensemble.
 
-All non-trivial models are tuned with 5-fold stratified cross-validation
-(`GridSearchCV`) over both their main hyper-parameters and the choice of feature
-subset. Task 1 uses an additional 20 % held-out validation fold for the final
-confusion matrix and per-class metrics; Task 2 uses 5-fold out-of-fold
-predictions on the whole labelled set (only 417 images).
+The main Task 2 outputs are:
 
-## Feature representations
+- `task2_artefacts/task2_submission.csv` - the final Kaggle-format prediction file.
+- `task2_artefacts/task2_submission_logreg.csv` - predictions from Logistic Regression.
+- `task2_artefacts/task2_submission_svm_rbf.csv` - predictions from the RBF SVM.
+- `task2_artefacts/task2_submission_random_forest.csv` - predictions from Random Forest.
+- `task2_artefacts/task2_submission_voting.csv` - predictions from the soft-voting ensemble.
+- `task2_artefacts/task2_results_summary.csv` - the compact out-of-fold accuracy summary.
+- `task2_artefacts/task2_cv_grid_results.csv` - the full cross-validation grid-search results.
+- `task2_artefacts/fig_task2_*.png` - figures used for the report, including confusion matrices, per-class accuracy, similar species examples and misclassification examples.
 
-* **Provided** (both tasks): `color_histogram.csv` (96 dims, RGB), `hog_pca.csv`
-  (100 dims, HOG + PCA), `additional_features.csv` (23 dims).
-* **Engineered, Task 1** (69 dims): HSV histograms, 2×2 spatial RGB means,
-  9-bin Sobel gradient orientation histogram.
-* **Engineered, Task 2** (118 dims): HSV histograms, 3×3 spatial HSV grid, RGB
-  and approximate Lab colour moments, centre-vs-surround RGB contrast, 4×4
-  grayscale variance grid, gradient orientation histogram.
-* **Deep, Task 2** (2048 dims): activations of the average-pooling layer of an
-  ImageNet-pretrained ResNet50 (`IMAGENET1K_V2`), used as a frozen feature
-  extractor with the standard ImageNet preprocessing. The model was not
-  fine-tuned on either CIFAR-10 or CUB-200-2011, which the project
-  specification explicitly permits.
+The best Task 2 model in the saved summary is the soft-voting ensemble using all provided features plus deep features. Its out-of-fold accuracy is 0.8777.
+
+## Where to find the final predictions
+
+For marking or Kaggle upload, the two final prediction files are:
+
+```text
+task1_artefacts/task1_submission.csv
+task2_artefacts/task2_submission.csv
+```
+
+Both files use the required Kaggle format with the columns `image_id` and `class_id`.
+
+## Notes on reproducibility
+
+The notebooks use fixed random seeds where randomness is involved, so re-running them should give the same results apart from small library or hardware differences. Some intermediate feature arrays are cached as `.npz` files in the artefact folders to avoid recomputing them every time.
+
+If the notebooks are run from a clean copy of the project, keep the folder structure unchanged. The paths in the code assume that `task1.ipynb`, `task2.ipynb`, `task1_data/`, `task2_data/`, `task1_artefacts/` and `task2_artefacts/` are all in the same top-level project directory.
