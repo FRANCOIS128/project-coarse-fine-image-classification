@@ -1,0 +1,30 @@
+# Task 1 - coarse-grained animal classification (10 classes)
+task: task1
+data_root: task1_data
+train_metadata: train_metadata.csv
+test_metadata: test_metadata.csv
+out_dir: task1_artefacts
+run_name: cnn
+
+arch: resnet50
+pretrained: true
+img_size: 224
+
+val_size: 0.2
+num_workers: 4
+batch_size: 32
+
+head_epochs: 3
+finetune_epochs: 15
+head_lr: 0.001
+finetune_lr: 0.0001
+weight_decay: 0.0001
+label_smoothing: 0.1
+early_stop_patience: 5
+
+use_mixup: true
+mixup_alpha: 0.2
+tta: true
+
+seed: 42
+device: auto

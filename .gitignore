@@ -9,3 +9,6 @@ venv/
 task1_data.zip
 task2_data.zip
 report_template_word.zip
+
+# Trained CNN weights are large (~90MB each); regenerate with `make task1`/`make task2`.
+*.pt

@@ -1,0 +1,2 @@
+task,arch,best_val_acc
+task1,resnet50,0.9373

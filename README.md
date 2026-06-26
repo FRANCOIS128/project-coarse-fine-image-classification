@@ -1,76 +1,131 @@
-# COMP30027 Project 2 - Code and Results
+# Animal & Bird Image Classification
 
-This folder contains the code and generated results for both parts of Project 2. The two main files to run are `task1.ipynb` and `task2.ipynb`. Each notebook is written to be run from top to bottom, and it saves its predictions, plots and summary tables into the matching artefact folder.
+Two end-to-end image classification systems built from scratch: a **coarse-grained
+animal classifier** (10 everyday animals) and a harder **fine-grained bird-species
+classifier** (10 visually similar species). Each task is taken from raw images all the
+way to a deployable, explainable model, and benchmarked on a held-out Kaggle test set.
 
-## What is in this submission
+The project pairs a **classic machine-learning baseline** (hand-crafted features +
+Logistic Regression / SVM / Random Forest / ensembles) with a **modern transfer-learning
+pipeline** (fine-tuned ResNet50), so the two approaches can be compared directly on the
+same data.
 
-- `task1.ipynb` contains the full pipeline for Task 1, the coarse-grained animal classification task.
-- `task2.ipynb` contains the full pipeline for Task 2, the fine-grained bird species classification task.
-- `task1_data/` and `task2_data/` contain the metadata, provided feature files and image folders used by the notebooks.
-- `task1_artefacts/` and `task2_artefacts/` contain the outputs produced by the notebooks, including Kaggle-format prediction files, result summaries and figures.
-- `requirements.txt` lists the Python packages used by the notebooks.
-- `final_report.docx` is the written report.
+## Highlights
 
-## How to set up the environment
+- **+37 pts accuracy** on the animal task by moving from hand-crafted features to a
+  fine-tuned CNN (**0.57 → 0.94** validation accuracy).
+- **Fine-grained recognition** of 10 bird species that are easy to confuse even for
+  humans (two gull species, two yellow warblers), reaching **0.92** validation accuracy.
+- **Model explainability** with Grad-CAM, showing the network attends to the animal /
+  bird itself rather than the background.
+- **Interactive demo**: upload an image and get top-3 predictions with a Grad-CAM
+  heatmap, served with Gradio.
+- **Reproducible, config-driven pipeline**: one command trains, predicts and explains a
+  model; everything is seeded and saved.
 
-The code was written in Python and can be run in Jupyter Notebook or JupyterLab. From this project folder, install the required packages with:
+## Results
+
+Held-out validation accuracy (0R = majority-class baseline):
+
+| Task | 0R baseline | Classic ML | Fine-tuned ResNet50 |
+|------|-------------|------------|---------------------|
+| Animals (10 classes) | 0.10 | 0.57 | **0.94** |
+| Birds (10 species, fine-grained) | 0.10 | 0.88 | **0.92** |
+
+### What the model learns
+
+**Grad-CAM** heatmaps (red = most influential region for the prediction). The network
+focuses on the animal / bird itself, not the background:
+
+![Animal Grad-CAM](task1_artefacts/fig_task1_cnn_gradcam.png)
+![Bird Grad-CAM](task2_artefacts/fig_task2_cnn_gradcam.png)
+
+**Fine-grained confusion matrix (birds).** Most species are recognised perfectly, and the
+only meaningful errors fall on genuinely ambiguous pairs — Herring Gull ↔ Ring-billed Gull
+and Wilson's ↔ Yellow Warbler — which is exactly where a fine-grained classifier is
+expected to struggle:
+
+![Bird confusion matrix](task2_artefacts/fig_task2_cnn_confusion.png)
+
+Training curves are saved alongside each model
+(`task1_artefacts/fig_task1_cnn_training_curves.png`), showing the two-stage fine-tuning
+schedule and the accuracy jump once the backbone is unfrozen.
+
+## Approach
+
+**Data.** ~3.7k animal images across 10 classes; ~0.4k bird images across 10 species.
+Both come with metadata CSVs (`image_id`, `image_path`, `class_id`).
+
+**Classic ML baseline.** Combines provided and hand-engineered features (colour
+histograms, HOG-PCA, texture/shape descriptors), then trains Logistic Regression, an RBF
+SVM, a Random Forest and a soft-voting ensemble with cross-validated grid search. Lives
+in `task1.ipynb` / `task2.ipynb`.
+
+**Transfer-learning pipeline (`imageclf/`).** Fine-tunes an ImageNet-pretrained ResNet50
+on the raw images:
+
+- Data augmentation: random resized crop, horizontal flip, colour jitter, rotation, mixup.
+- Two-stage schedule: warm up the classifier head with the backbone frozen, then
+  fine-tune the whole network with a low learning rate, cosine decay and early stopping.
+- Label smoothing + AdamW; horizontal-flip test-time augmentation at inference.
+- Auto-detects CUDA / Apple-Silicon MPS / CPU.
+
+## Quickstart
 
 ```bash
 pip install -r requirements.txt
+
+make task1     # train + predict + Grad-CAM for the animal model
+make task2     # train + predict + Grad-CAM for the bird model
+make demo      # launch the interactive Gradio demo
 ```
 
-The Task 2 notebook can use ImageNet ResNet50 features through `torch` and `torchvision`. These packages are listed in `requirements.txt`. If they are not installed, the notebook still runs the hand-crafted feature path, but the strongest Task 2 results use the cached deep features already saved in `task2_artefacts/`.
+Or call the CLI directly:
 
-## How to run Task 1
-
-Open `task1.ipynb` and run all cells in order.
-
-The notebook loads the provided Task 1 features, builds extra image-based features, trains three supervised models, compares them with a 0R baseline, and writes the final Kaggle prediction file. The models tested are Logistic Regression, SVM with an RBF kernel, and Random Forest.
-
-The main Task 1 outputs are:
-
-- `task1_artefacts/task1_submission.csv` - the final Kaggle-format prediction file.
-- `task1_artefacts/task1_submission_logreg.csv` - predictions from Logistic Regression.
-- `task1_artefacts/task1_submission_svm_rbf.csv` - predictions from the RBF SVM.
-- `task1_artefacts/task1_submission_random_forest.csv` - predictions from Random Forest.
-- `task1_artefacts/task1_results_summary.csv` - the compact accuracy summary.
-- `task1_artefacts/task1_cv_grid_results.csv` - the full cross-validation grid-search results.
-- `task1_artefacts/fig_task1_*.png` - figures used for the report, including class distribution, confusion matrices, per-class accuracy and misclassification examples.
-
-The best Task 1 model in the saved summary is Random Forest using all provided features plus the engineered features. Its cross-validation accuracy is 0.561 and its held-out validation accuracy is 0.568.
-
-## How to run Task 2
-
-Open `task2.ipynb` and run all cells in order.
-
-The notebook follows the same overall structure as Task 1, but the features and evaluation are adapted for the smaller fine-grained bird dataset. It uses the provided features, additional hand-crafted colour and texture features, and cached ImageNet ResNet50 features. It trains Logistic Regression, an RBF SVM, Random Forest, and a soft-voting ensemble.
-
-The main Task 2 outputs are:
-
-- `task2_artefacts/task2_submission.csv` - the final Kaggle-format prediction file.
-- `task2_artefacts/task2_submission_logreg.csv` - predictions from Logistic Regression.
-- `task2_artefacts/task2_submission_svm_rbf.csv` - predictions from the RBF SVM.
-- `task2_artefacts/task2_submission_random_forest.csv` - predictions from Random Forest.
-- `task2_artefacts/task2_submission_voting.csv` - predictions from the soft-voting ensemble.
-- `task2_artefacts/task2_results_summary.csv` - the compact out-of-fold accuracy summary.
-- `task2_artefacts/task2_cv_grid_results.csv` - the full cross-validation grid-search results.
-- `task2_artefacts/fig_task2_*.png` - figures used for the report, including confusion matrices, per-class accuracy, similar species examples and misclassification examples.
-
-The best Task 2 model in the saved summary is the soft-voting ensemble using all provided features plus deep features. Its out-of-fold accuracy is 0.8777.
-
-## Where to find the final predictions
-
-For marking or Kaggle upload, the two final prediction files are:
-
-```text
-task1_artefacts/task1_submission.csv
-task2_artefacts/task2_submission.csv
+```bash
+python -m imageclf.cli all --config configs/task1.yaml
+python -m imageclf.cli train   --config configs/task2.yaml
+python -m imageclf.cli predict --config configs/task2.yaml
+python -m imageclf.cli gradcam --config configs/task2.yaml
 ```
 
-Both files use the required Kaggle format with the columns `image_id` and `class_id`.
+Every run writes weights, a Kaggle-format submission, metrics, training curves, a
+confusion matrix and a Grad-CAM grid into the matching `*_artefacts/` folder, prefixed
+with `_cnn_`.
 
-## Notes on reproducibility
+## Repository layout
 
-The notebooks use fixed random seeds where randomness is involved, so re-running them should give the same results apart from small library or hardware differences. Some intermediate feature arrays are cached as `.npz` files in the artefact folders to avoid recomputing them every time.
+```
+imageclf/            # transfer-learning pipeline (data, model, training, predict, Grad-CAM, CLI)
+configs/             # YAML experiment configs (one per task)
+app.py               # Gradio demo (upload image -> top-3 + Grad-CAM)
+task1.ipynb          # classic-ML baseline, animal task
+task2.ipynb          # classic-ML baseline, bird task
+task1_data/          # animal images + metadata + provided features
+task2_data/          # bird images + metadata + provided features
+task1_artefacts/     # submissions, metrics and figures (animals)
+task2_artefacts/     # submissions, metrics and figures (birds)
+requirements.txt
+Makefile
+```
 
-If the notebooks are run from a clean copy of the project, keep the folder structure unchanged. The paths in the code assume that `task1.ipynb`, `task2.ipynb`, `task1_data/`, `task2_data/`, `task1_artefacts/` and `task2_artefacts/` are all in the same top-level project directory.
+## Demo
+
+`app.py` launches a Gradio web app: pick a model (animals or birds), drop in an image,
+and it returns the top-3 predicted classes with confidences plus a Grad-CAM overlay
+showing where the model looked. Run it with `make demo`.
+
+## Tech stack
+
+Python · PyTorch / torchvision · scikit-learn · NumPy / pandas · matplotlib · Gradio
+
+## Authors
+
+- **Francois Jundong Li**
+- **Jizhu Yang**
+
+## Notes
+
+Runs are seeded for reproducibility. Trained weights are written to the `*_artefacts/`
+folders; delete them to retrain from scratch. Results may vary slightly across hardware
+and library versions.

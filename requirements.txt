@@ -4,6 +4,9 @@ scikit-learn>=1.3
 matplotlib>=3.7
 seaborn>=0.13
 pillow>=10.0
-# Optional: only needed for the Section 3.5 deep-feature path in task2.ipynb
+# Deep-feature path in task2.ipynb AND the new imageclf/ CNN pipeline
 torch>=2.0
 torchvision>=0.15
+# Used by the new imageclf/ pipeline (config loading) and demo app
+pyyaml>=6.0
+gradio>=4.0
