@@ -10,6 +10,12 @@ Logistic Regression / SVM / Random Forest / ensembles) with a **modern transfer-
 pipeline** (fine-tuned ResNet50), so the two approaches can be compared directly on the
 same data.
 
+![Demo screenshot - bird](task2_test.png)
+
+> Live demo: pick a model, upload an image, and get top-3 predictions with a Grad-CAM
+> heatmap. Above, the bird classifier correctly favours *Herring Gull* over the very
+> similar *Ring-billed Gull*, attending to the body and wings.
+
 ## Highlights
 
 - **+37 pts accuracy** on the animal task by moving from hand-crafted features to a
@@ -114,6 +120,10 @@ Makefile
 `app.py` launches a Gradio web app: pick a model (animals or birds), drop in an image,
 and it returns the top-3 predicted classes with confidences plus a Grad-CAM overlay
 showing where the model looked. Run it with `make demo`.
+
+| Animals | Birds (fine-grained) |
+|---------|----------------------|
+| ![Animal demo](task1_test.png) | ![Bird demo](task2_test.png) |
 
 ## Tech stack
 
