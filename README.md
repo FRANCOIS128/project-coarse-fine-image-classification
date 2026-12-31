@@ -1,82 +1,47 @@
-# Animal & Bird Image Classification
+# Animal & Bird Image Classifier
 
-Two end-to-end image classification systems built from scratch: a **coarse-grained
-animal classifier** (10 everyday animals) and a harder **fine-grained bird-species
-classifier** (10 visually similar species). Each task is taken from raw images all the
-way to a deployable, explainable model, and benchmarked on a held-out Kaggle test set.
+Herring Gull or Ring-billed Gull? In this [bird prediction](task2_test.png), the model assigns the two species scores of 56% and 31%. The Grad-CAM overlay highlights a region near the wing.
 
-The project pairs a **classic machine-learning baseline** (hand-crafted features +
-Logistic Regression / SVM / Random Forest / ensembles) with a **modern transfer-learning
-pipeline** (fine-tuned ResNet50), so the two approaches can be compared directly on the
-same data.
+**[View example](task2_test.png)** · [View Code](imageclf/) · [Run locally](#quickstart) · [Hugging Face Space](https://huggingface.co/spaces/Fran0008/animal-bird-classifier)
 
-![Demo screenshot - bird](task2_test.png)
+The hosted app may be asleep. The example below shows the three highest-scoring labels and the heatmap without requiring a running server.
 
-> Live demo: pick a model, upload an image, and get top-3 predictions with a Grad-CAM
-> heatmap. Above, the bird classifier correctly favours *Herring Gull* over the very
-> similar *Ring-billed Gull*, attending to the body and wings.
-
-## Highlights
-
-- **+37 pts accuracy** on the animal task by moving from hand-crafted features to a
-  fine-tuned CNN (**0.57 → 0.94** validation accuracy).
-- **Fine-grained recognition** of 10 bird species that are easy to confuse even for
-  humans (two gull species, two yellow warblers), reaching **0.92** validation accuracy.
-- **Model explainability** with Grad-CAM, showing the network attends to the animal /
-  bird itself rather than the background.
-- **Interactive demo**: upload an image and get top-3 predictions with a Grad-CAM
-  heatmap, served with Gradio.
-- **Reproducible, config-driven pipeline**: one command trains, predicts and explains a
-  model; everything is seeded and saved.
+![Gradio prediction for a flying gull with ranked species and a Grad-CAM overlay](task2_test.png)
 
 ## Results
 
-Held-out validation accuracy (0R = majority-class baseline):
+This project began as a team study of image classification. It now includes two PyTorch models. One recognises ten animal categories and the other distinguishes ten bird species.
 
-| Task | 0R baseline | Classic ML | Fine-tuned ResNet50 |
-|------|-------------|------------|---------------------|
-| Animals (10 classes) | 0.10 | 0.57 | **0.94** |
-| Birds (10 species, fine-grained) | 0.10 | 0.88 | **0.92** |
+| Task | Model | Validation images | Validation accuracy |
+|---|---|---:|---:|
+| Animals | [Random forest](task1_artefacts/task1_results_summary.csv) | 750 | 56.8% |
+| Animals | [Fine-tuned ResNet50](task1_artefacts/task1_cnn_metrics.csv) | 750 | 93.7% |
+| Birds | [Fine-tuned ResNet50](task2_artefacts/task2_cnn_metrics.csv) | 84 | 91.7% |
 
-### What the model learns
+The animal models used the same stratified validation split. Both neural networks report the best validation checkpoint. The test sets have no labels in this repository. The [bird voting ensemble](task2_artefacts/task2_results_summary.csv) scored 87.77% on out-of-fold predictions. That figure comes from a different evaluation protocol.
 
-**Grad-CAM** heatmaps (red = most influential region for the prediction). The network
-focuses on the animal / bird itself, not the background:
+### Inspecting errors
+
+Grad-CAM highlights regions associated with a particular class score. It can help identify images to inspect more closely. A heatmap alone cannot rule out background cues.
 
 ![Animal Grad-CAM](task1_artefacts/fig_task1_cnn_gradcam.png)
 ![Bird Grad-CAM](task2_artefacts/fig_task2_cnn_gradcam.png)
 
-**Fine-grained confusion matrix (birds).** Most species are recognised perfectly, and the
-only meaningful errors fall on genuinely ambiguous pairs — Herring Gull ↔ Ring-billed Gull
-and Wilson's ↔ Yellow Warbler — which is exactly where a fine-grained classifier is
-expected to struggle:
+Use the bird confusion matrix to find which species the classifier mixes up. Compare it with the training curves for [animals](task1_artefacts/fig_task1_cnn_training_curves.png) and [birds](task2_artefacts/fig_task2_cnn_training_curves.png).
 
 ![Bird confusion matrix](task2_artefacts/fig_task2_cnn_confusion.png)
 
-Training curves are saved alongside each model
-(`task1_artefacts/fig_task1_cnn_training_curves.png`), showing the two-stage fine-tuning
-schedule and the accuracy jump once the backbone is unfrozen.
-
 ## Approach
 
-**Data.** ~3.7k animal images across 10 classes; ~0.4k bird images across 10 species.
-Both come with metadata CSVs (`image_id`, `image_path`, `class_id`).
+The labelled data include 3,750 animal images and 417 bird images. Both tasks use metadata CSVs with image IDs, file paths and class labels.
 
-**Classic ML baseline.** Combines provided and hand-engineered features (colour
-histograms, HOG-PCA, texture/shape descriptors), then trains Logistic Regression, an RBF
-SVM, a Random Forest and a soft-voting ensemble with cross-validated grid search. Lives
-in `task1.ipynb` / `task2.ipynb`.
+The original notebooks compare logistic regression, an RBF support vector machine and a random forest using provided and engineered features. The bird notebook also evaluates a voting ensemble. See [the animal notebook](task1.ipynb) and [the bird notebook](task2.ipynb).
 
-**Transfer-learning pipeline (`imageclf/`).** Fine-tunes an ImageNet-pretrained ResNet50
-on the raw images:
-
-- Data augmentation: random resized crop, horizontal flip, colour jitter, rotation, mixup.
-- Two-stage schedule: warm up the classifier head with the backbone frozen, then
-  fine-tune the whole network with a low learning rate, cosine decay and early stopping.
-- Label smoothing + AdamW; horizontal-flip test-time augmentation at inference.
-- Auto-detects CUDA / Apple-Silicon MPS / CPU.
+The [transfer learning pipeline](imageclf/) starts with ImageNet weights for ResNet50. It trains the classification head with the backbone frozen, then fine-tunes the entire network at a lower learning rate. Training uses random crops, flips, colour jitter, rotation and mixup, with AdamW, label smoothing, cosine decay and early stopping. Batch prediction supports horizontal-flip test-time augmentation. The code selects CUDA, Apple Silicon MPS or CPU at runtime.
 
 ## Quickstart
+
+Train at least one model before launching the local app. The trained weights are generated locally. Training may download ImageNet weights on the first run.
 
 ```bash
 pip install -r requirements.txt
@@ -95,9 +60,7 @@ python -m imageclf.cli predict --config configs/task2.yaml
 python -m imageclf.cli gradcam --config configs/task2.yaml
 ```
 
-Every run writes weights, a Kaggle-format submission, metrics, training curves, a
-confusion matrix and a Grad-CAM grid into the matching `*_artefacts/` folder, prefixed
-with `_cnn_`.
+A full task run saves the model weights, a Kaggle-format submission, validation metrics, training curves, a confusion matrix and a Grad-CAM grid in the matching `*_artefacts/` directory.
 
 ## Repository layout
 
@@ -117,12 +80,10 @@ Makefile
 
 ## Demo
 
-`app.py` launches a Gradio web app: pick a model (animals or birds), drop in an image,
-and it returns the top-3 predicted classes with confidences plus a Grad-CAM overlay
-showing where the model looked. Run it with `make demo`.
+Run `make demo`, choose a trained model in Gradio and upload an image to see the top three predictions and a Grad-CAM overlay.
 
-| Animals | Birds (fine-grained) |
-|---------|----------------------|
+| Animals | Birds |
+|---------|-------|
 | ![Animal demo](task1_test.png) | ![Bird demo](task2_test.png) |
 
 ## Tech stack
@@ -136,6 +97,4 @@ Python · PyTorch / torchvision · scikit-learn · NumPy / pandas · matplotlib 
 
 ## Notes
 
-Runs are seeded for reproducibility. Trained weights are written to the `*_artefacts/`
-folders; delete them to retrain from scratch. Results may vary slightly across hardware
-and library versions.
+The configurations specify the random seed. Results may vary with hardware and library versions.
