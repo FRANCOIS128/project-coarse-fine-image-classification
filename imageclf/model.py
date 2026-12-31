@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-import torch.nn as nn
+from pathlib import Path
+
+import torch
+from torch import nn
 from torchvision import models
 
 
@@ -30,6 +33,16 @@ def build_model(arch: str, num_classes: int, pretrained: bool = True) -> nn.Modu
         raise ValueError(f"Unknown torchvision model: {arch}")
     model = factory(weights=weights)
     return _replace_head(model, arch, num_classes)
+
+
+def load_classifier(path: str | Path, device: torch.device) -> tuple[nn.Module, list[str], str]:
+    """Load the model, class order and architecture saved by train()."""
+    checkpoint = torch.load(path, map_location=device, weights_only=False)
+    arch = checkpoint["arch"]
+    classes = checkpoint["class_names"]
+    model = build_model(arch, len(classes), pretrained=False)
+    model.load_state_dict(checkpoint["state_dict"])
+    return model.to(device).eval(), classes, arch
 
 
 def set_backbone_trainable(model: nn.Module, arch: str, trainable: bool) -> None:

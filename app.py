@@ -13,12 +13,11 @@ from pathlib import Path
 
 import gradio as gr
 import numpy as np
-import torch
 from PIL import Image
 
-from imageclf.data import IMAGENET_MEAN, IMAGENET_STD, build_transforms
-from imageclf.explain import GradCAM, _denorm, _last_conv_layer
-from imageclf.model import build_model
+from imageclf.data import build_transforms
+from imageclf.explain import GradCAM, _last_conv_layer, explain_image
+from imageclf.model import load_classifier
 from imageclf.utils import get_device
 
 DEVICE = get_device("auto")
@@ -32,15 +31,11 @@ MODEL_PATHS = {
 
 
 def _load(path: str):
-    ckpt = torch.load(path, map_location=DEVICE, weights_only=False)
-    model = build_model(ckpt["arch"], len(ckpt["class_names"]), pretrained=False)
-    model.load_state_dict(ckpt["state_dict"])
-    model.to(DEVICE).eval()
-    cam = GradCAM(model, _last_conv_layer(model, ckpt["arch"]))
-    return {"model": model, "cam": cam, "classes": ckpt["class_names"], "arch": ckpt["arch"]}
+    model, classes, arch = load_classifier(path, DEVICE)
+    cam = GradCAM(model, _last_conv_layer(model, arch))
+    return {"model": model, "cam": cam, "classes": classes, "arch": arch}
 
 
-# Lazily load whatever checkpoints exist.
 LOADED = {name: _load(p) for name, p in MODEL_PATHS.items() if Path(p).exists()}
 _, EVAL_TF = build_transforms(IMG_SIZE)
 
@@ -49,28 +44,18 @@ def predict(image: Image.Image, model_name: str):
     if image is None:
         return {}, None
     bundle = LOADED[model_name]
-    x = EVAL_TF(image.convert("RGB")).unsqueeze(0).to(DEVICE)
-
-    # Grad-CAM also returns probabilities for the top class; recompute full probs.
-    heat, _, _ = bundle["cam"](x)
-    with torch.no_grad():
-        probs = bundle["model"](x).softmax(1)[0].cpu().numpy()
-
-    classes = bundle["classes"]
-    confidences = {classes[i].replace("_", " "): float(probs[i]) for i in range(len(classes))}
-
-    base = _denorm(EVAL_TF(image.convert("RGB")))
-    heat = heat[0]
-    heat_img = np.array(
-        Image.fromarray((heat * 255).astype(np.uint8)).resize((base.shape[1], base.shape[0]))
-    ) / 255.0
-    overlay = (0.55 * base + 0.45 * _jet(heat_img)).clip(0, 1)
+    base, heat, _, probs = explain_image(bundle["cam"], image, EVAL_TF, DEVICE)
+    confidences = {
+        name.replace("_", " "): float(probs[i])
+        for i, name in enumerate(bundle["classes"])
+    }
+    overlay = (0.55 * base + 0.45 * _jet(heat)).clip(0, 1)
     return confidences, (overlay * 255).astype(np.uint8)
 
 
 def _jet(gray):
-    """Minimal jet-like colormap without importing matplotlib at runtime."""
-    import matplotlib.cm as cm
+    from matplotlib import cm
+
     return cm.jet(gray)[..., :3]
 
 

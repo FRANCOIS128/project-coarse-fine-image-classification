@@ -2,15 +2,13 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pandas as pd
 import torch
 import torch.nn.functional as F
 
 from .config import Config
 from .data import build_test_loader
-from .model import build_model
+from .model import load_classifier
 from .utils import ensure_dir, get_device
 
 
@@ -34,12 +32,7 @@ def predict(cfg: Config):
     out_dir = ensure_dir(cfg.out_path())
     prefix = f"{cfg.task}_{cfg.run_name}"
 
-    ckpt = torch.load(out_dir / f"{prefix}_weights.pt", map_location=device, weights_only=False)
-    class_names = ckpt["class_names"]
-    model = build_model(ckpt["arch"], len(class_names), pretrained=False)
-    model.load_state_dict(ckpt["state_dict"])
-    model.to(device)
-
+    model, _, _ = load_classifier(out_dir / f"{prefix}_weights.pt", device)
     loader = build_test_loader(cfg)
     ids, probs = _predict_probs(model, loader, device, cfg.tta)
     pred_ids = probs.argmax(1).numpy()
